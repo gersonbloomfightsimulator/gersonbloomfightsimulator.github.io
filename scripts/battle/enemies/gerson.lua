@@ -199,19 +199,20 @@ function Gerson:update()
         self.laugh_sound = nil
         if sprite.anim == "laugh" then self:setAnimation("idle") end
     end
+    local sway = math.floor(5 * math.sin(self.dance_time * 2 * math.pi / 3.05) + 0.5)
     if sprite.anim == "dodge" then
         self.evade_time = self.evade_time + DT
         local t = self.evade_time
-        local slide = math.min(1, t / 0.10, math.max(0, (1.20 - t) / 0.09))
-        sprite:setPosition(20 * slide, 3 * slide)
+        local phase = math.min(1, t / 0.16, math.max(0, (1.20 - t) / 0.18))
+        local slide = phase * phase * (3 - 2 * phase)
+        sprite:setPosition(sway + (20 - sway) * slide, 3 * slide)
         if t < 1.20 then return end
         self:setAnimation("idle")
     end
     if sprite.anim == "idle" then
         -- В оригинале Герсон только покачивается влево-вправо целыми пикселями спрайта
         -- (x 6..17, период ~3 с); вверх-вниз двигаются лишь ноги и голова внутри кадров.
-        local t = self.dance_time * 2 * math.pi
-        sprite:setPosition(math.floor(5 * math.sin(t / 3.05) + 0.5), 0)
+        sprite:setPosition(sway, 0)
     else
         sprite:setPosition(0, 0)
     end

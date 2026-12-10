@@ -5,12 +5,12 @@ local GRAVITY = 0.48
 -- Coordinates are fractions of the diamond's radius. Each row marks where
 -- the hammers cross on the way down, starting with the main throw.
 local FANS = {
-    {height = 0, lanes = {-0.92, -0.32, 0.30}},
-    {height = -0.28, lanes = {-0.46, 0.34}},
-    {height = -0.92, lanes = {0, 0.59, -0.59}},
-    {height = 0, lanes = {0.92, 0.32, -0.30}},
-    {height = 0.26, lanes = {0.48, -0.36}},
-    {height = 0.92, lanes = {0, -0.62, 0.62}},
+    {height = 0.00, lanes = {-0.93, -0.43, 0.09, 0.88}},
+    {height = 0.26, lanes = {0.68, 0.16, -0.64}},
+    {height = -0.10, lanes = {-0.76, -0.23, 0.55, 0.90}},
+    {height = 0.00, lanes = {0.94, 0.41, -0.10, -0.87}},
+    {height = -0.25, lanes = {-0.69, -0.15, 0.65}},
+    {height = 0.12, lanes = {0.85, 0.30, -0.48, -0.86}},
 }
 -- Landing points relative to the idle position. Gerson throws even in mid-air.
 local HOPS = {
@@ -37,7 +37,7 @@ function HammerFountain:releaseVolley(gerson, beat, large)
     local fan = FANS[beat % #FANS + 1]
     local target_y = cy + radius * fan.height
     local apex = 27 + 12 * math.sin(beat * 0.72)
-    local count = large and 2 or #fan.lanes
+    local count = large and 3 or #fan.lanes
     Assets.playSound("heavyswing", 0.24)
     for i = 1, count do
         local lane = fan.lanes[i] * self.mirror
@@ -49,7 +49,7 @@ function HammerFountain:releaseVolley(gerson, beat, large)
             local vy = -math.sqrt(2 * GRAVITY * (y - peak))
             local flight = (-vy + math.sqrt(vy * vy + 2 * GRAVITY * (target_y - y))) / GRAVITY
             local vx = (target_x - x) / flight
-            self:spawnBullet("gerson/minihammer", x, y, vx, vy, GRAVITY, large and 2.0 or 1.4)
+            self:spawnBullet("gerson/minihammer", x, y, vx, vy, GRAVITY, large and 2.0 or 1.56)
         end)
     end
 end
@@ -86,8 +86,8 @@ function HammerFountain:onStart()
         self.timer:after(at, function()
             self:releaseVolley(gerson, current, large)
         end)
-        at = at + (large and 0.58 or 0.50) + MathUtils.random(-0.03, 0.03)
-        if beat % 4 == 3 then at = at + 0.22 end
+        at = at + (large and 0.56 or 0.46) + MathUtils.random(-0.03, 0.03)
+        if beat % 4 == 3 then at = at + 0.18 end
         beat = beat + 1
     end
     for _, t in ipairs({6.95, 8.50, 10.12}) do

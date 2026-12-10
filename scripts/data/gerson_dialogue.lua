@@ -1,10 +1,17 @@
 -- Реплики перед ходами, переписаны дословно с записи 1080p (Gerson_The_Hammer_of_Justice...).
 -- Время = когда страница дописана в ролике. "G" = Герсон, "S" = Сьюзи. Переносы строк как в пузыре.
 return {
-    -- перед обучающей атакой (136.8, 138.0)
     intro = {
-        {"G", "As long as you're GREEN,\nyou can't run away!"},
-        {"G", "Unless you FACE DANGER\nHEAD ON... These bullets\nwill do you in!"},
+        {"S", "So you got moves,\nso what?"},
+        {"S", "You're facing a hero.\nThere isn't anything\nthat's gonna stand\nin our way."},
+        {"G", "So the story goes,\nso the story goes."},
+        {"G", "But ain't every story\nbetter with a little\ntwist?"},
+    },
+    shield_lesson = {
+        {"S", "H... huh?\nSomething\nfeels... off..."},
+        {"G", "You won't\nlearn anything\nrunnin' away,\ny'know!"},
+        {"G", "If you've got\nguts, let's see\nhow you deal\nfacing everything\nhead-on!!"},
+        {"S", "(Kris, help\nme out!)"},
     },
     -- по одной сцене перед каждым следующим ходом, по порядку
     story = {

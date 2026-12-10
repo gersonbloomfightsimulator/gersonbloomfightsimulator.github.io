@@ -16,6 +16,34 @@ function GersonEncounter:init()
     self:addEnemy("gerson", 530, 236)
 end
 
+function GersonEncounter:onBattleInit()
+    if Mod.run then return end
+    local battle = Game.battle
+    local susie, gerson = battle.party[1], battle.enemies[1]
+    local sx, sy = susie.x, susie.y
+    local room = Sprite("backgrounds/gerson/opening")
+    room.layer = BATTLE_LAYERS["background"] + 0.1
+    battle:addChild(room)
+    battle:startCutscene(function(scene)
+        gerson:setAnimation("hammer_up")
+        susie:setAnimation("battle/idle")
+        susie:setPosition(sx + 88, sy + 38)
+        scene:wait(0.20)
+        local elapsed = 0
+        battle.timer:during(0.68, function()
+            elapsed = math.min(0.68, elapsed + DT)
+            local t = elapsed / 0.68
+            susie:setPosition(sx + 88 * (1 - t), sy + 38 * (1 - t) - 66 * 4 * t * (1 - t))
+        end, function() susie:setPosition(sx, sy) end)
+        scene:wait(0.90)
+        battle.timer:tween(0.64, room, {alpha = 0}, "in-out-sine")
+        scene:wait(0.64)
+        room:remove()
+        gerson:setAnimation("idle")
+    end):after(function() battle:setState("INTRO") end, true)
+    return true
+end
+
 -- Сьюзи в оригинале на 29 px правее и на 9 ниже стандартной позиции Kristal
 function GersonEncounter:getPartyPosition(index)
     local x, y = super.getPartyPosition(self, index)

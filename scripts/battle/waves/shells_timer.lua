@@ -13,7 +13,9 @@ function ShellsTimer:init()
     self.timer_spec = {from = love.math.random() < 0.5 and "left" or "right", appear = 0.35}
 end
 
--- Warning times from the arena opening, and the edges of each marked column.
+-- Warning times from the arena opening, and the edges of each marked column
+-- as recorded in one run. In the original every column is aimed at the soul,
+-- so only the time and the width are kept; the strip is centred near the soul.
 local COLUMNS = {
     {4.27, 276, 355}, {4.80, 247, 325}, {5.33, 329, 392}, {5.90, 284, 363},
     {6.47, 329, 392}, {6.97, 284, 363}, {7.53, 329, 392},
@@ -26,7 +28,11 @@ function ShellsTimer:afterSlam()
     for i, column in ipairs(COLUMNS) do
         local at, left, right = unpack(column)
         self.timer:after(at - self.timer_time + (i - 1) * extra_pause, function()
-            self:column(left, right, 0.28)
+            local half = (right - left) / 2
+            local soul = Game.battle.soul
+            local x = (soul and soul.x or cx) + MathUtils.random(-half / 2, half / 2)
+            x = MathUtils.clamp(x, arena:getLeft() + half, arena:getRight() - half)
+            self:column(x - half, x + half, 0.28)
         end)
     end
 
@@ -43,7 +49,11 @@ function ShellsTimer:afterSlam()
         end
     end)
     self.timer:after(feint + 0.54, function()
-        self:warnStrike(cx, cy + arena.height / 4, math.pi, arena.height / 2,
+        -- The closing sweep is aimed at the soul's height too.
+        local half = arena.height / 4
+        local soul = Game.battle.soul
+        local y = MathUtils.clamp(soul and soul.y or cy, arena:getTop() + half, arena:getBottom() - half)
+        self:warnStrike(cx, y, math.pi, arena.height / 2,
             0.30, arena.width / 2 + 24, arena.width / 2)
     end)
     self.timer:after(feint + 1.65, function() self:setFinished() end)

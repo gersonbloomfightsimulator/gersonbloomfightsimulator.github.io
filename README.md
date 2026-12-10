@@ -1,128 +1,128 @@
 # Gerson Bloom Fight Simulator
 
-**[Играть в Gerson Bloom Fight Simulator](https://gersonbloomfightsimulator.github.io/)**
+**English** · [Русский](README.ru.md)
 
-Бой Сьюзи с Герсоном в стиле секретного боя из DELTARUNE Chapter 4.
-Мод для движка [Kristal](https://github.com/KristalTeam/Kristal).
+**[Play Gerson Bloom Fight Simulator](https://gersonbloomfightsimulator.github.io/)**
 
-> **Неофициальная фанатская игра.** Не связана с Toby Fox и DELTARUNE и не одобрена ими.
-> DELTARUNE, его персонажи и спрайты принадлежат Toby Fox. Проект бесплатный и некоммерческий.
+Susie vs. Gerson, recreating the secret boss fight from DELTARUNE Chapter 4.
+A mod for the [Kristal](https://github.com/KristalTeam/Kristal) engine.
 
-## Версия для браузера
+> **Unofficial fan game.** Not affiliated with or endorsed by Toby Fox or DELTARUNE.
+> DELTARUNE, its characters and sprites belong to Toby Fox. This project is free and non-commercial.
 
-Нажмите **Start fight**. Клавиша **F** переключает полноэкранный режим. Для игры нужны клавиатура и браузер с WebGL. Если браузер не запускает графику, скачайте версию для Kristal.
+## Browser version
 
-## Как запустить
+Press **Start fight**. **F** toggles fullscreen. You need a keyboard and a browser with WebGL. If the graphics don't start in your browser, download the Kristal version.
 
-1. Скачайте [Kristal Nightly](https://kristal.cc/wiki/downloading#nightly-releases). Сборка проверена на Kristal v0.11.0-dev (`6a976a96060e`). Для запуска версии `.love` понадобится [LÖVE](https://love2d.org/).
-2. Запустите Kristal и откройте папку проектов через главное меню.
-3. Скачайте [Gerson-Fight-v1.15.14.zip](docs/Gerson-Fight-v1.15.14.zip) и положите архив в папку проектов. При установке из исходников положите туда папку с `mod.json`.
-4. Обновите список проектов или перезапустите Kristal, затем выберите **Gerson Fight**.
+## How to run
 
-**Управление.** WASD или стрелки перемещают душу и поворачивают топор-щит. **Z** подтверждает выбор, **X** отменяет. Чтобы отбить летящий обратно Rude Buster, нажмите **Z** или **Enter (Return)**, когда появится подсказка у Сьюзи.
+1. Download [Kristal Nightly](https://kristal.cc/wiki/downloading#nightly-releases). The build was tested on Kristal v0.11.0-dev (`6a976a96060e`). To run the `.love` version you need [LÖVE](https://love2d.org/).
+2. Start Kristal and open the projects folder from the main menu.
+3. Download [Gerson-Fight-v1.15.18.zip](docs/Gerson-Fight-v1.15.18.zip) and put the archive into the projects folder. When installing from source, put the folder with `mod.json` there instead.
+4. Refresh the project list or restart Kristal, then choose **Gerson Fight**.
 
-## Как играть
+**Controls.** WASD or the arrow keys move the soul and turn the axe shield. **Z** confirms, **X** cancels. To reflect a returning Rude Buster, press **Z** or **Enter (Return)** when the prompt appears next to Susie.
 
-На титульном экране выберите режим:
+## How to play
 
-| Режим | Что это |
+Pick a mode on the title screen:
+
+| Mode | What it is |
 |---|---|
-| **NORMAL** | Весь бой по сценарию оригинала: 14 атак, потом финальная сцена |
-| **HITLESS** | Тот же бой, но первое попадание заканчивает попытку |
-| **ENDLESS** | Атаки идут подряд без конца в случайном порядке и постепенно ускоряются; считается, сколько вы продержались |
-| **SINGLE ATTACK** | Одна выбранная атака один раз, в конце показывается число попаданий |
-| **PRACTICE** | Выбранная атака по кругу, умереть нельзя, есть счётчик попаданий |
+| **NORMAL** | The whole fight as scripted in the original: 14 attacks, then the final scene |
+| **HITLESS** | The same fight, but the first hit ends the run |
+| **ENDLESS** | Attacks keep coming in random order and slowly speed up; counts how long you last |
+| **SINGLE ATTACK** | One chosen attack, once; shows the number of hits at the end |
+| **PRACTICE** | One chosen attack on loop, you can't die, with a hit counter |
 
-В режимах, кроме NORMAL, клавиша **C** возвращает в меню.
+In every mode except NORMAL, **C** returns to the menu.
 
-Как в оригинале, Герсон уворачивается от любого удара (MISS), а **Rude Buster** он отбивает
-молотом обратно. Он ловит луч на головку молота и с разворота посылает его к Сьюзи.
-Каждое применение добавляет одну передачу, до трёх. После последнего успешного отбива
-Герсон пропускает луч сквозь вихрь и прокручивает молот в руке. Цвет фона библиотеки меняется
-от хода к ходу, как в оригинале.
-Как в оригинале, у Сьюзи нет ACT: только FIGHT, MAGIC (Rude Buster, OKHeal), ITEM, SPARE и
-DEFEND. Если выдержать все 14 атак, Сьюзи стреляет, Герсон уворачивается, и она бьёт серпом: экран уходит в белое,
-бой выигран. **Shift** или **X** (удерживать) — медленное движение души.
+As in the original, Gerson dodges every attack (MISS), and he bats **Rude Buster** back with
+his hammer. He catches the beam on the hammer head and spins it back at Susie.
+Each cast adds one more exchange, up to three. After the last successful reflect
+Gerson lets the beam pass through his spin and twirls the hammer in his hand. The library
+background changes color from turn to turn, as in the original.
+As in the original, Susie has no ACT: only FIGHT, MAGIC (Rude Buster, OKHeal), ITEM, SPARE and
+DEFEND. Survive all 14 attacks and Susie fires, Gerson dodges, and she strikes with her scythe: the screen goes white
+and the fight is won. Hold **Shift** or **X** to move the soul slowly.
 
-**Зелёная душа.** Душа стоит на месте в рамке. Поворачивайте топор Сьюзи к той стороне,
-откуда летит снаряд. Красные стрелки бьют с той стороны, откуда летят. Жёлтые у самой
-рамки облетают душу и бьют с противоположной. Крутящиеся панцири заходят по дуге и бьют
-с той стороны, куда приходят. Когда рамка становится **восьмиугольником**, снаряды летят и
-по диагоналям: зажмите две соседние клавиши (например, ↑ и →). Если сверху спускается
-мигающий **молот-таймер**, после его удара душа становится красной и атака продолжается.
+**Green soul.** The soul stays in place inside the box. Turn Susie's axe toward the side
+the projectile comes from. Red arrows hit from the side they fly in from. Yellow arrows
+circle around the box and hit from the opposite side. Spinning shells curve in and hit
+from the side they arrive at. When the box becomes an **octagon**, projectiles also come
+diagonally: hold two neighboring keys (for example ↑ and →). When a flashing **hammer timer**
+comes down from above, its strike turns the soul red and the attack continues.
 
-## Атаки
+## Attacks
 
-Порядок повторяет секретный бой из видео (`wave_order` в `scripts/battle/enemies/gerson.lua`).
+The order follows the secret fight from the video (`wave_order` in `scripts/battle/enemies/gerson.lua`).
 
-| # | Файл | Душа | Что происходит |
-|---|------|------|----------------|
-| 1 | `arrows_1` | зелёная | Одиночные стрелки и короткие серии с паузами. Направления меняются при каждом запуске |
-| 2 | `arrows_2` | зелёная | Серии идут быстрее, чаще встречаются жёлтые стрелки и смены стороны |
-| 3 | `arrows_3` | зелёная | Посреди хода рамка становится восьмиугольником, появляются диагонали |
-| 4 | `arrows_timer` | зелёная → красная | 8 направлений и молот-таймер; удар меняет душу |
-| 5 | `shell_pingpong` | красная | Герсон в вихре появляется у арены и отбивает панцирь, как в пинг-понге; в финале звёздный фонтан |
-| 6 | `hammer_fountain` | красная | Герсон бросает веера молотов двух размеров. В конце один огромный молот взлетает и падает через центр ромба |
-| 7 | `arrows_8dir` | зелёная | Плотный поток стрелок с 8 сторон |
-| 8 | `shells_1` | зелёная | «Поезда» стрелок и первые крутящиеся панцири |
-| 9 | `shells_2` | зелёная | Панцири и стрелки вперемешку, с середины восьмиугольник |
-| 10 | `shells_timer` | зелёная → красная | Таймер, потом колонны по половинам арены, серпы и горизонтальные рывки |
-| 11 | `clone_rows` | красная | Длинная плоская арена, ряды клонов падают туда, где подсвечен пол; в ряду есть просвет |
-| 12 | `hammer_fountain` | красная | Веер той же плотности молотов двух размеров и один огромный молот над центром арены |
-| 13 | `shells_storm` | зелёная | Панцири со всех 8 сторон, в конце стрелки |
-| 14 | `finale` | зелёная → красная | Пять панцирей с рикошетами, удар молота слева, 18 ускоряющихся выпадов против часовой стрелки и кольцо из восьми двойников |
+| # | File | Soul | What happens |
+|---|------|------|--------------|
+| 1 | `arrows_1` | green | Single arrows and short bursts with pauses. Directions change every run |
+| 2 | `arrows_2` | green | Faster bursts, more yellow arrows and side switches |
+| 3 | `arrows_3` | green | Mid-turn the box becomes an octagon and diagonals appear |
+| 4 | `arrows_timer` | green → red | 8 directions and the hammer timer; its strike changes the soul |
+| 5 | `shell_pingpong` | red | Gerson pops out of a spin next to the arena and bats a shell back and forth like ping-pong; star fountain at the end |
+| 6 | `hammer_fountain` | red | Gerson throws fans of hammers in two sizes. At the end one giant hammer flies up and falls through the center of the diamond |
+| 7 | `arrows_8dir` | green | A dense stream of arrows from 8 sides |
+| 8 | `shells_1` | green | Arrow "trains" and the first spinning shells |
+| 9 | `shells_2` | green | Shells and arrows mixed, octagon from the middle |
+| 10 | `shells_timer` | green → red | Timer, then columns over the halves of the arena, sickles and horizontal dashes |
+| 11 | `clone_rows` | red | A long flat arena; rows of clones fall where the floor lights up, each row has a gap |
+| 12 | `hammer_fountain` | red | The same density of hammers in two sizes and one giant hammer over the center of the arena |
+| 13 | `shells_storm` | green | Shells from all 8 sides, arrows at the end |
+| 14 | `finale` | green → red | Five ricocheting shells, a hammer strike from the left, 18 speeding counterclockwise lunges and a ring of eight doubles |
 
-## Музыка
+## Music
 
-В бою играет **Hammer of Justice** Тоби Фокса. Трек хранится в `assets/music/gerson.ogg`.
+The fight plays **Hammer of Justice** by Toby Fox. The track is stored in `assets/music/gerson.ogg`.
 
-## Как сделать свою атаку
+## Making your own attack
 
-- **С зелёной душой:** скопируйте `scripts/battle/waves/arrows_1.lua`. Узор задаётся в `init()`:
-  `self:stream(от, до, {gap, yellow, shells, trains, dirs, speed})`, `self:arrow(t, dir)`,
-  `self:shell(t, dir, sweep)`, `self:octagonAt(t)`, `self.timer_time`. Время в них означает
-  момент прилёта к душе, поэтому узор остаётся проходимым. Описание в `scripts/objects/ShieldWave.lua`.
-- **С красной душой:** скопируйте любую красную атаку и поменяйте логику в `onStart()`.
-  Эффекты (двойник Герсона, предупреждающие полосы, кольцо, поворот арены) лежат в
+- **Green soul:** copy `scripts/battle/waves/arrows_1.lua`. The pattern is set in `init()`:
+  `self:stream(from, to, {gap, yellow, shells, trains, dirs, speed})`, `self:arrow(t, dir)`,
+  `self:shell(t, dir, sweep)`, `self:octagonAt(t)`, `self.timer_time`. Times there mean
+  the moment the projectile reaches the soul, so the pattern stays beatable. See `scripts/objects/ShieldWave.lua`.
+- **Red soul:** copy any red attack and change the logic in `onStart()`.
+  Effects (Gerson double, warning bars, ring, arena rotation) live in
   `scripts/objects/GersonFX.lua`.
 
-Потом добавьте имя файла в `self.wave_order` в `scripts/battle/enemies/gerson.lua`.
-Документация по API: [Kristal Wiki](https://github.com/KristalTeam/Kristal/wiki).
+Then add the file name to `self.wave_order` in `scripts/battle/enemies/gerson.lua`.
+API docs: [Kristal Wiki](https://github.com/KristalTeam/Kristal/wiki).
 
-## Структура
+## Structure
 
 ```
 gerson_fight/
-├── mod.json                       настройки (партия: только Сьюзи, сразу бой)
+├── mod.json                       settings (party: Susie only, straight into battle)
 ├── mod.lua
 ├── assets/
 │   ├── music/gerson.ogg
 │   └── sprites/
 │       ├── enemies/gerson/        idle, hurt, spin, hammer_up, bat, jump, throw, dash, land, swing
-│       ├── bullets/gerson/        стрелки, панцирь, звёзды, молоты, таймер, клоны, рывок, серп
-│       └── effects/gerson/        брызги удара
+│       ├── bullets/gerson/        arrows, shell, stars, hammers, timer, clones, dash, sickle
+│       └── effects/gerson/        impact sparks
 └── scripts/
     ├── objects/
-    │   ├── GreenSoul.lua          зелёная душа: квадрат/восьмиугольник, топор-щит
-    │   ├── ShieldWave.lua         основа зелёных атак: узоры, таймер, удар
-    │   └── GersonFX.lua           эффекты: двойник, кольцо, полосы, поворот арены
+    │   ├── GreenSoul.lua          green soul: square/octagon, axe shield
+    │   ├── ShieldWave.lua         base of green attacks: patterns, timer, strike
+    │   └── GersonFX.lua           effects: double, ring, bars, arena rotation
     ├── battle/
-    │   ├── encounters/gerson.lua  выбор души, музыка, финальная сцена
-    │   ├── enemies/gerson.lua     имя, уворот, реплики, порядок 14 атак
-    │   ├── waves/                 атаки
-    │   └── bullets/gerson/        снаряды
-    └── data/actors/gerson.lua     анимации Герсона
+    │   ├── encounters/gerson.lua  soul choice, music, final scene
+    │   ├── enemies/gerson.lua     name, dodge, lines, order of the 14 attacks
+    │   ├── waves/                 attacks
+    │   └── bullets/gerson/        projectiles
+    └── data/actors/gerson.lua     Gerson's animations
 ```
 
-Текст в игре на английском: стандартный шрифт Kristal не поддерживает кириллицу.
+## Web build
 
-## Веб-сборка
+GitHub Pages publishes the `docs/` folder from the `main` branch. To test it locally, run `python3 -m http.server 8000` from the repository root and open `http://localhost:8000/docs/`. To rebuild after changing the mod, run `python3 tools/build-web.py docs`. Requires Python, Git and Node.js.
 
-GitHub Pages публикует папку `docs/` из ветки `main`. Чтобы проверить её локально, запустите `python3 -m http.server 8000` из корня репозитория и откройте `http://localhost:8000/docs/`. Для пересборки после изменения мода выполните `python3 tools/build-web.py docs`. Нужны Python, Git и Node.js.
+## Credits and license
 
-## Авторы и лицензия
-
-- Код: MIT (см. `LICENSE`). Лицензия распространяется только на код этого репозитория.
-- Спрайты Герсона взяты из рипа DELTARUNE Chapter 4 с The Spriters Resource
-  («Old Man Gerson»). Фон боя восстановлен из кадров видео оригинального боя.
-  Всё это принадлежит Toby Fox и под MIT не попадает.
+- Code: MIT (see `LICENSE`). The license covers only the code in this repository.
+- Gerson's sprites come from the DELTARUNE Chapter 4 rip on The Spriters Resource
+  ("Old Man Gerson"). The battle background was rebuilt from frames of the original fight video.
+  All of this belongs to Toby Fox and is not covered by the MIT license.

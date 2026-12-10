@@ -94,11 +94,12 @@ function CloneRows:onStart()
                 if i == 1 then
                     local cres = Sprite("bullets/gerson/crescent", (x0 + x1) / 2, (hover_y + bottom) / 2)
                     cres:setOrigin(0.5, 0.5)
-                    cres:setScale(2, 2.4)
-                    cres:setColor(0.8, 0.7, 0.9)
+                    cres:setScale(2.3, 2.7)
+                    cres:setColor(1, 1, 1)
                     cres.layer = BATTLE_LAYERS["above_bullets"]
                     self:spawnObject(cres)
-                    cres:fadeOutAndRemove(0.3)
+                    self.timer:tween(0.18, cres, {scale_x = 2.6, scale_y = 2.0}, "out-quad")
+                    cres:fadeOutAndRemove(0.25)
                 end
             end)
         end

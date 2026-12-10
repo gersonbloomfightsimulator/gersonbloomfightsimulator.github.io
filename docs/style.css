@@ -73,6 +73,7 @@ p { margin: 0; }
 .controls, #status, .links { color: var(--muted); line-height: 1.5; }
 .actions, .links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
 .links { font-size: .875rem; }
+.notice { color: var(--muted); font-size: .75rem; line-height: 1.4; margin: .9rem 0 0; max-width: 34rem; }
 a { color: inherit; text-underline-offset: .2em; }
 a:hover, kbd { color: var(--accent); }
 

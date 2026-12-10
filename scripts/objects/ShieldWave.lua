@@ -238,20 +238,25 @@ function ShieldWave:needsIntro()
     return not Mod.run and enc and not enc.green_intro_done
 end
 
-function ShieldWave:playIntro(soul)
+function ShieldWave:playIntro(soul, on_done)
     Game.battle.encounter.green_intro_done = true
     soul:setDormant(true)
     local gerson = self:getAttackers()[1]
-    if not gerson then soul:setDormant(false) return 0 end
+    if not gerson then soul:setDormant(false); on_done(); return end
     local gx, gy = gerson.x, gerson.y
     self.timer:script(function(wait)
         wait(0.25)
         local white = gerson:addFX(ColorMaskFX({1, 1, 1}, 1))
         Assets.playSound("jump", 0.6)
-        self.timer:tween(0.15, gerson, {y = gy - 24}, "out-quad")
-        wait(0.2)
-        self.timer:tween(0.15, gerson, {y = gy}, "in-quad")
-        wait(0.15)
+        gerson:setAnimation("jump")
+        local elapsed = 0
+        self.timer:during(0.38, function()
+            elapsed = math.min(0.38, elapsed + DT)
+            local t = elapsed / 0.38
+            gerson:setPosition(gx - 18 * t, gy - 28 * 4 * t * (1 - t))
+        end)
+        wait(0.40)
+        gerson:setPosition(gx - 18, gy)
         gerson:removeFX(white)
         gerson:setAnimation("swing")
         Assets.playSound("swing", 0.8)
@@ -264,10 +269,12 @@ function ShieldWave:playIntro(soul)
         wait(0.1)
         local _, cy = Game.battle.arena:getCenter()
         self:spawnObject(Chevrons(gx - 40, cy, 16))
-        wait(0.6)
+        wait(0.42)
+        self.timer:tween(0.22, gerson, {x = gx}, "out-sine")
+        wait(0.24)
         gerson:setAnimation("idle")
+        on_done()
     end)
-    return 1.3
 end
 
 function ShieldWave:onStart()
@@ -278,13 +285,25 @@ function ShieldWave:onStart()
 
     GersonFX.spinArena(self, -math.pi / 2, 0, 0.3)
 
-    -- Все события сдвигаются на длину вступления
-    local intro = 0
     if soul and soul.setDormant and self:needsIntro() then
-        intro = self:playIntro(soul)
-        if self.time >= 0 then self.time = self.time + intro end
+        local duration = self.time
+        self.time = -1
+        self:playIntro(soul, function()
+            self:afterIntro(function()
+                self:scheduleEvents(diff)
+                if duration >= 0 then self.timer:after(duration, function() self:setFinished() end) end
+            end)
+        end)
+    else
+        self:scheduleEvents(diff)
     end
+end
 
+function ShieldWave:afterIntro(resume)
+    resume()
+end
+
+function ShieldWave:scheduleEvents(diff)
     -- Rotate a whole phrase together so chained blocks keep their rhythm.
     local rotation = self.fixed_directions and 0 or 2 * love.math.random(0, 3)
     for _, event in ipairs(self.events) do
@@ -295,7 +314,7 @@ function ShieldWave:onStart()
         local speed = (event.speed or 0) * diff
         event.speed = speed
         local travel
-        local arrive = self.lead + intro + event.t / diff
+        local arrive = self.lead + event.t / diff
         if event.kind == "arrow" or event.kind == "shellB" or event.kind == "cyan" then
             local full = self:spawnDistance(event.dir)
             local hit = event.kind == "arrow" and 50 or 45
@@ -319,7 +338,7 @@ function ShieldWave:onStart()
     end
 
     if self.octagon_from and self.octagon_from > 0 then
-        self.timer:after(self.lead + intro + self.octagon_from / diff, function()
+        self.timer:after(self.lead + self.octagon_from / diff, function()
             local s = Game.battle.soul
             if s and s.setOctagon then
                 s:setOctagon(true)
@@ -332,11 +351,11 @@ function ShieldWave:onStart()
         local arena = Game.battle.arena
         local cx = arena:getCenter()
         local spec = self.timer_spec or {from = "top"}
-        local slam_at = self.lead + intro + self.timer_time
+        local slam_at = self.lead + self.timer_time
         local appear = math.max(0, slam_at - (spec.appear or (self.timer_time - 0.6)))
         local gerson = self:getAttackers()[1]
         if gerson and spec.from == "top" then
-            self.timer:after(math.max(0, self.lead + intro + 1.17), function()
+            self.timer:after(math.max(0, self.lead + 1.17), function()
                 gerson:playLaugh()
             end)
         end
@@ -347,7 +366,7 @@ function ShieldWave:onStart()
         self.timer:after(slam_at, function() self:slam() end)
         if self.hide_at then
             self.timer:after(self.time - 0.32, function() self:reappear() end)
-            self.timer:after(self.lead + intro + self.hide_at, function()
+            self.timer:after(self.lead + self.hide_at, function()
                 if not self.gerson_hidden then
                     Assets.playSound("jump", 0.5)
                     GersonFX.hideGerson(self, self:getAttackers()[1])
