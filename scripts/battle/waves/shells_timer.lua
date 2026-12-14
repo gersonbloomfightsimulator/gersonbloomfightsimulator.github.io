@@ -10,7 +10,7 @@ function ShellsTimer:init()
     self:shellB(2.23, 2, 0.55, 1.24, 207) -- D, второй удар через 1.24 с, вершина 207
     self.timer_time = 3.75
     self.keep_gerson = true -- The doubles dive while Gerson watches from the right.
-    self.timer_spec = {from = love.math.random() < 0.5 and "left" or "right", appear = 0.35}
+    self.timer_spec = {from = "right", appear = 0.35}
 end
 
 -- Warning times from the arena opening, and the edges of each marked column
@@ -39,6 +39,10 @@ function ShellsTimer:afterSlam()
     -- The two overhead decoys precede the sweep across the lower half.
     local reach = arena.width * 0.31
     local feint = 8.13 - self.timer_time + (#COLUMNS - 1) * extra_pause
+    self.timer:after(feint - 0.34, function()
+        GersonFX.hideGerson(self, self:getAttackers()[1])
+        self.gerson_hidden = true
+    end)
     self.timer:after(feint, function()
         for _, side in ipairs({-1, 1}) do
             local double = GersonFX.Double("bullets/gerson/clone_fall",
@@ -56,6 +60,7 @@ function ShellsTimer:afterSlam()
         self:warnStrike(cx, y, math.pi, arena.height / 2,
             0.30, arena.width / 2 + 24, arena.width / 2)
     end)
+    self.timer:after(feint + 1.33, function() self:reappear() end)
     self.timer:after(feint + 1.65, function() self:setFinished() end)
 end
 

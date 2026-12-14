@@ -18,7 +18,7 @@ Press **Start fight**. **F** toggles fullscreen. You need a keyboard and a brows
 
 1. Download [Kristal Nightly](https://kristal.cc/wiki/downloading#nightly-releases). The build was tested on Kristal v0.11.0-dev (`6a976a96060e`). To run the `.love` version you need [LÖVE](https://love2d.org/).
 2. Start Kristal and open the projects folder from the main menu.
-3. Download [Gerson-Fight-v1.15.18.zip](docs/Gerson-Fight-v1.15.18.zip) and put the archive into the projects folder. When installing from source, put the folder with `mod.json` there instead.
+3. Download [Gerson-Fight-v1.15.20.zip](docs/Gerson-Fight-v1.15.20.zip) and put the archive into the projects folder. When installing from source, put the folder with `mod.json` there instead.
 4. Refresh the project list or restart Kristal, then choose **Gerson Fight**.
 
 **Controls.** WASD or the arrow keys move the soul and turn the axe shield. **Z** confirms, **X** cancels. To reflect a returning Rude Buster, press **Z** or **Enter (Return)** when the prompt appears next to Susie.
@@ -29,10 +29,10 @@ Pick a mode on the title screen:
 
 | Mode | What it is |
 |---|---|
-| **NORMAL** | The whole fight as scripted in the original: 14 attacks, then the final scene |
-| **HITLESS** | The same fight, but the first hit ends the run |
+| **NORMAL** | Tutorial, story and up to 19 attacks. At 84 stars the next attack is the finale. |
+| **HITLESS** | Fixed 14-attack route without the tutorial. One hit ends the run. |
 | **ENDLESS** | Attacks keep coming in random order and slowly speed up; counts how long you last |
-| **SINGLE ATTACK** | One chosen attack, once; shows the number of hits at the end |
+| **SINGLE ATTACK** | Replay one attack until defeat. Each clear restores full HP. |
 | **PRACTICE** | One chosen attack on loop, you can't die, with a hit counter |
 
 In every mode except NORMAL, **C** returns to the menu.
@@ -43,19 +43,19 @@ Each cast adds one more exchange, up to three. After the last successful reflect
 Gerson lets the beam pass through his spin and twirls the hammer in his hand. The library
 background changes color from turn to turn, as in the original.
 As in the original, Susie has no ACT: only FIGHT, MAGIC (Rude Buster, OKHeal), ITEM, SPARE and
-DEFEND. Survive all 14 attacks and Susie fires, Gerson dodges, and she strikes with her scythe: the screen goes white
+DEFEND. After the final attack Susie fires, Gerson dodges, and she strikes with her axe. The screen goes white
 and the fight is won. Hold **Shift** or **X** to move the soul slowly.
 
 **Green soul.** The soul stays in place inside the box. Turn Susie's axe toward the side
-the projectile comes from. Red arrows hit from the side they fly in from. Yellow arrows
-circle around the box and hit from the opposite side. Spinning shells curve in and hit
+the projectile comes from. The next arrow to reach the shield turns red. Other arrows
+stay yellow until their turn. Shell colors show how many hits are left. Block each hit
 from the side they arrive at. When the box becomes an **octagon**, projectiles also come
 diagonally: hold two neighboring keys (for example ↑ and →). When a flashing **hammer timer**
 comes down from above, its strike turns the soul red and the attack continues.
 
 ## Attacks
 
-The order follows the secret fight from the video (`wave_order` in `scripts/battle/enemies/gerson.lua`).
+The numbers match Practice and Single Attack. Normal starts with a separate lesson and repeats it once if you take damage. The last four optional waves award 30, 24, 24 and 20 stars.
 
 | # | File | Soul | What happens |
 |---|------|------|--------------|
@@ -67,12 +67,17 @@ The order follows the secret fight from the video (`wave_order` in `scripts/batt
 | 6 | `hammer_fountain` | red | Gerson throws fans of hammers in two sizes. At the end one giant hammer flies up and falls through the center of the diamond |
 | 7 | `arrows_8dir` | green | A dense stream of arrows from 8 sides |
 | 8 | `shells_1` | green | Arrow "trains" and the first spinning shells |
-| 9 | `shells_2` | green | Shells and arrows mixed, octagon from the middle |
-| 10 | `shells_timer` | green → red | Timer, then columns over the halves of the arena, sickles and horizontal dashes |
+| 9 | `shells_2` | green | Shells and arrows in an octagon |
+| 10 | `shells_timer` | green → red | Bell from the right, seven overhead strikes, double feint and a side sweep |
 | 11 | `clone_rows` | red | A long flat arena; rows of clones fall where the floor lights up, each row has a gap |
 | 12 | `hammer_fountain` | red | The same density of hammers in two sizes and one giant hammer over the center of the arena |
-| 13 | `shells_storm` | green | Shells from all 8 sides, arrows at the end |
-| 14 | `finale` | green → red | Five ricocheting shells, a hammer strike from the left, 18 speeding counterclockwise lunges and a ring of eight doubles |
+| 13 | `shells_storm` | green | Three-hit shells and interleaved arrows |
+| 14 | `shells_cross` | green → red | Green and cyan shells, four rapid arrows and a hammer from above |
+| 15 | `arrow_rings` | green | Four runs around the shield, switching direction |
+| 16 | `arrow_rush` | green | 32 accelerating arrows |
+| 17 | `arrow_cloud` | green | 48 slow arrows arriving close together |
+| 18 | `cyan_relay` | green | Overlapping shell returns with arrows between blocks |
+| 19 | `finale` | green → red | Five ricocheting shells, a hammer strike from the left, 18 speeding counterclockwise lunges and a ring of eight doubles |
 
 ## Music
 
@@ -88,7 +93,7 @@ The fight plays **Hammer of Justice** by Toby Fox. The track is stored in `asset
   Effects (Gerson double, warning bars, ring, arena rotation) live in
   `scripts/objects/GersonFX.lua`.
 
-Then add the file name to `self.wave_order` in `scripts/battle/enemies/gerson.lua`.
+Register the wave in `Mod.ATTACKS` in `mod.lua` before the finale.
 API docs: [Kristal Wiki](https://github.com/KristalTeam/Kristal/wiki).
 
 ## Structure
@@ -110,7 +115,7 @@ gerson_fight/
     │   └── GersonFX.lua           effects: double, ring, bars, arena rotation
     ├── battle/
     │   ├── encounters/gerson.lua  soul choice, music, final scene
-    │   ├── enemies/gerson.lua     name, dodge, lines, order of the 14 attacks
+    │   ├── enemies/gerson.lua     name, dodge, lines, attack selection
     │   ├── waves/                 attacks
     │   └── bullets/gerson/        projectiles
     └── data/actors/gerson.lua     Gerson's animations

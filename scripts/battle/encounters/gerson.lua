@@ -71,6 +71,19 @@ end
 
 -- После 14-го хода (весь сценарий атак пройден) вместо хода игрока идёт
 -- финальная сцена: Сьюзи отвечает своим ударом, и бой заканчивается победой.
+function GersonEncounter:onGameOver()
+    -- The other modes finalize their counters in the Battle.hurt hook.
+    if not Mod.run then Mod:finishRun("NORMAL: DEFEAT") end
+    return true
+end
+
+function GersonEncounter:onWavesDone()
+    if Mod.run then return end
+    local gerson = Game.battle.enemies[1]
+    local attack = gerson and Mod.ATTACKS[gerson.turn]
+    if attack and attack.bonus then GersonStars.add(attack.bonus) end
+end
+
 function GersonEncounter:onTurnStart()
     local gerson = Game.battle.enemies[1]
 

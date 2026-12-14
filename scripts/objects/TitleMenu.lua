@@ -34,7 +34,7 @@ function TitleMenu:init()
     self.selected = state.selected or 1
     self.list_mode = state.list_mode or "practice"
     self.list_selected = state.list_selected or 1
-    self.scroll = 0
+    self.scroll = math.max(0, self.list_selected - VISIBLE)
     self.font = Assets.getFont("main")
     self.heart = Assets.getTexture("player/heart")
     self.t = 0
@@ -141,6 +141,10 @@ function TitleMenu:draw()
     elseif self.page == "list" then
         Draw.setColor(0.7, 0.7, 0.7, 1)
         love.graphics.print(self.list_mode == "practice" and "PRACTICE" or "SINGLE ATTACK", 120, 100, 0, 0.5, 0.5)
+        if Mod.last_result then
+            Draw.setColor(1, 1, 0.6, 1)
+            love.graphics.print(Mod.last_result, 20, SCREEN_HEIGHT - 65, 0, 0.5, 0.5)
+        end
         local from, to = self.scroll + 1, math.min(#Mod.ATTACKS, self.scroll + VISIBLE)
         for i = from, to do
             self:drawItem(string.format("%2d  %s", i, Mod.ATTACKS[i].name), 120, 130 + (i - from) * 36, i == self.list_selected)

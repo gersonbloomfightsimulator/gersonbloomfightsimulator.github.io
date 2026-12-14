@@ -13,6 +13,10 @@ return {
         {"G", "If you've got\nguts, let's see\nhow you deal\nfacing everything\nhead-on!!"},
         {"S", "(Kris, help\nme out!)"},
     },
+    green_rules = {
+        {"G", "As long as you're GREEN,\nyou can't run away!"},
+        {"G", "Unless you FACE DANGER\nHEAD ON... These bullets\nwill do you in!"},
+    },
     -- по одной сцене перед каждым следующим ходом, по порядку
     story = {
         { -- 151.6-154.7

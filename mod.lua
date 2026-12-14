@@ -23,7 +23,12 @@ Mod.ATTACKS = {
     {name = "CLONE ROWS",        wave = "clone_rows",      turn = 11},
     {name = "HAMMER FOUNTAIN II", wave = "hammer_fountain", turn = 12},
     {name = "SHELL STORM",       wave = "shells_storm",    turn = 13},
-    {name = "FINALE",            wave = "finale",          turn = 14},
+    {name = "SHELL CROSS",       wave = "shells_cross",    turn = 14},
+    {name = "ARROW RINGS",       wave = "arrow_rings",     turn = 15, bonus = 30},
+    {name = "ACCELERATION",      wave = "arrow_rush",      turn = 16, bonus = 24},
+    {name = "DENSE ARROWS",      wave = "arrow_cloud",     turn = 17, bonus = 24},
+    {name = "CYAN RELAY",        wave = "cyan_relay",      turn = 18, bonus = 20},
+    {name = "FINALE",            wave = "finale",          turn = 19},
 }
 
 function Mod:init()
@@ -70,7 +75,7 @@ function Mod:init()
         if action.action == "ITEM" and item and isClass(item) then
             local susie = battle.party[1]
             local hx, hy = gerson.x, gerson.y
-            battle:battleText("* Gerson snatched the " .. item:getName() .. "!")
+            battle:infoText("* Gerson snatched the " .. item:getName() .. "!")
             gerson:setAnimation("dash")
             Assets.playSound("jump", 0.7)
             battle.timer:script(function(wait)
@@ -99,7 +104,8 @@ function Mod:init()
         return Mod.gersonDamage(susie.chara:getHealth())
     end)
     Utils.hook(PartyBattler, "calculateDamage", function(original, battler, amount)
-        return math.max(5, original(battler, amount))
+        -- Kristal rounds up after multiplying DEFEND damage by 2/3.
+        return math.max(battler.defending and 7 or 5, original(battler, amount))
     end)
 
     -- FIGHT по Герсону: всегда 24% TP (Wiki) и +4 звезды впечатления
@@ -136,8 +142,8 @@ function Mod:init()
                 end
                 if not alive then
                     Mod:finishRun(run.mode == "endless"
-                        and string.format("ENDLESS: SURVIVED %d ATTACKS", math.max(0, run.runs - 1))
-                        or string.format("SINGLE: %s - CLEARED %d TIMES", run.name, run.clears or 0))
+                        and string.format("ENDLESS: ATTACKS CLEARED: %d", math.max(0, run.runs - 1))
+                        or string.format("SINGLE: %s - CLEARS: %d", run.name, run.clears or 0))
                 end
             end
         end
@@ -163,15 +169,19 @@ function Mod.gersonDamage(hp)
 end
 
 function Mod:startFight(mode, index)
+    self.last_result = nil
     if self.menu then
         self.menu:remove()
         self.menu = nil
     end
     local attack = index and Mod.ATTACKS[index]
-    -- В оригинале (второе видео, 232.0 с) OKHeal стоит 83% TP: в Kristal цена 85 - used/3,
-    -- то есть Сьюзи к этому бою уже лечила 6 раз. Ставим тот же счётчик.
+    -- In the recording the first OKHeal costs 83 TP and restores 38 HP.
     local susie = Game:getPartyMember("susie")
-    if susie and susie:getFlag("healing_used", 0) < 6 then susie:setFlag("healing_used", 6) end
+    susie:setFlag("healing_used", 5)
+    susie:setArmor(2, "gingerguard") -- 8 DF with the Chapter 4 loadout
+    for i, item in ipairs(Kristal.getModOption("darkInventory").items) do
+        Game.dark_inventory:setItem("items", i, item)
+    end
     self.run = {
         mode = mode, hits = 0, runs = 0,
         wave = attack and attack.wave, turn = attack and attack.turn, name = attack and attack.name,
@@ -197,7 +207,7 @@ function Mod:nextAttack()
         end
         local attack = Mod.ATTACKS[table.remove(run.bag)]
         run.wave, run.turn, run.name = attack.wave, attack.turn, attack.name
-        run.difficulty = 1 + 0.05 * run.runs
+        run.difficulty = math.min(1.40, 1 + 0.05 * run.runs)
     end
     return run.wave, run.turn, run.difficulty or 1
 end
@@ -258,7 +268,7 @@ function Mod:postDraw()
         text = string.format("ENDLESS  ATTACK %d: %s   HITS: %d   C: MENU", run.runs, run.name or "", run.hits)
     elseif run.mode == "hitless" then
         local gerson = Game.battle.enemies[1]
-        text = string.format("HITLESS  ATTACK %d / 14   C: MENU", gerson and gerson.turn or 0)
+        text = string.format("HITLESS  ATTACK %d / %d   C: MENU", gerson and gerson.turn or 0, gerson and #gerson.wave_order or 14)
     else
         if run.mode == "single" then
             text = string.format("SINGLE: %s   CLEARS: %d   HITS: %d   C: MENU", run.name or "", run.clears or 0, run.hits)

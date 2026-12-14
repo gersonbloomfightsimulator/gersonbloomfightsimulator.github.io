@@ -22,12 +22,12 @@ local HammerTimer, timer_super = Class(Sprite)
 --          за 0.40 с до удара за 0.14 с поднимается на 30 px (замах), за 0.03 с падает на рамку;
 --  сбоку:  влетает от края экрана на высоте сердца за 0.35 с.
 -- spec = {from = "top"|"left"|"right", appear = секунды до удара, hang = когда повиснет}
-function HammerTimer:init(spec, slam_in)
+function HammerTimer:init(spec, slam_in, pace)
     timer_super.init(self, "bullets/gerson/timer", 0, 0)
     self:setOrigin(0.5, 0.5)
     self:setScale(2)
     self:play(1 / 10, true)
-    self.spec, self.slam_in, self.t = spec, slam_in, 0
+    self.spec, self.slam_in, self.t, self.pace = spec, slam_in, 0, pace
     self.rotation = (spec.from == "top") and math.pi / 2 or (spec.from == "left" and 0 or math.pi)
     self.pulse = 0
     self.layer = BATTLE_LAYERS["above_bullets"]
@@ -66,7 +66,7 @@ function HammerTimer:place()
 end
 
 function HammerTimer:update()
-    self.t = self.t + DT
+    self.t = math.min(self.slam_in, self.t + DT * self.pace)
     self:place()
     local p = math.min(1, self.t / self.slam_in)
     self.pulse = (self.pulse + DT * (2 + 3 * p)) % 1
@@ -222,7 +222,7 @@ function ShieldWave:fire(event)
         self:spawnBullet("gerson/cyanshell", angle, event.flight_left, event.start, rest, event.options, event.entry_speed)
     elseif event.kind == "shellB" then
         self:spawnBullet("gerson/greenshell", angle, nil, 0,
-            {flight = event.flight_left, start = event.start, back = event.back, apex = event.apex, entry_speed = event.entry_speed})
+            {flight = event.flight_left, start = event.start, back = event.back / self:getDifficulty(), apex = event.apex, entry_speed = event.entry_speed})
     else
         self:spawnBullet("gerson/greenshell", angle, event.speed, event.sweep)
     end
@@ -279,7 +279,12 @@ end
 
 function ShieldWave:onStart()
     local diff = self:getDifficulty()
-    -- Keep shield changes readable even when Endless accelerates the opener.
+    -- Scale the complete green phase together, keeping the red dodge window intact.
+    self.lead = self.lead / diff
+    if self.time > 0 then
+        local green = self.timer_time or self.time
+        self.time = self.time - green + green / diff
+    end
     local soul = Game.battle.soul
     if soul and soul.setOctagon then soul:setOctagon(self.octagon_from == 0) end
 
@@ -351,22 +356,22 @@ function ShieldWave:scheduleEvents(diff)
         local arena = Game.battle.arena
         local cx = arena:getCenter()
         local spec = self.timer_spec or {from = "top"}
-        local slam_at = self.lead + self.timer_time
-        local appear = math.max(0, slam_at - (spec.appear or (self.timer_time - 0.6)))
+        local slam_at = self.lead + self.timer_time / diff
+        local appear = math.max(0, slam_at - (spec.appear or (self.timer_time - 0.6)) / diff)
         local gerson = self:getAttackers()[1]
-        if gerson and spec.from == "top" then
-            self.timer:after(math.max(0, self.lead + 1.17), function()
+        if gerson and spec.from == "top" and not self.keep_gerson then
+            self.timer:after(math.max(0, self.lead + 1.17 / diff), function()
                 gerson:playLaugh()
             end)
         end
         self.timer:after(appear, function()
-            self.hammer_timer = HammerTimer(spec, slam_at - appear)
+            self.hammer_timer = HammerTimer(spec, (slam_at - appear) * diff, diff)
             self:spawnObject(self.hammer_timer)
         end)
         self.timer:after(slam_at, function() self:slam() end)
         if self.hide_at then
             self.timer:after(self.time - 0.32, function() self:reappear() end)
-            self.timer:after(self.lead + self.hide_at, function()
+            self.timer:after(self.lead + self.hide_at / diff, function()
                 if not self.gerson_hidden then
                     Assets.playSound("jump", 0.5)
                     GersonFX.hideGerson(self, self:getAttackers()[1])

@@ -50,18 +50,31 @@ function Incoming:update()
     local soul = Game.battle.soul
     if not soul then self:remove() return end
 
-    self.dist = self.dist - self.speed * DTMULT
+    local previous = self.dist
+    self.dist = previous - self.speed * DTMULT
     self.time_left = self.time_left - DT
-    self:updatePosition()
-
-    if soul.blocks and self.dist <= self.hit_dist then
-        if soul:blocks(self.angle) then
+    if self.is_arrow and self.dist <= self.hit_dist + 0.0001 then
+        if soul.blocks and soul:blocks(self.angle) then
             soul:onBlock()
             self:remove()
             return
         end
+        -- A miss is final. It must not keep the next arrow yellow or award late TP.
+        self.is_arrow = false
+        self:setNext(false)
+        self.remove_offscreen = true
     end
-
+    -- At high speed the tip collider can cross the entire soul in one frame.
+    local tip = Incoming.TIP - 3
+    if previous > tip and self.dist < tip and not soul.transitioning then
+        local destination = self.dist
+        self.dist = tip
+        self:updatePosition()
+        if self:meetsCollider(soul:getCollider()) then soul:onCollide(self) end
+        if self:isRemoved() then return end
+        self.dist = destination
+    end
+    self:updatePosition()
     super.update(self)
 end
 

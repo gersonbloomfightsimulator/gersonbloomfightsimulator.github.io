@@ -5,7 +5,6 @@ function CyanShell:init(angle, flight, start, hits, options, entry_speed)
     super.init(self, angle, start, entry_speed or (start - 45) / flight)
     self.hits = hits or {}
     self.apex = options and options.apex or 169
-    self.ranked = options and options.ranked
     self.next_hit = 1
     self:setShellRank(#self.hits + 1)
 end
@@ -17,7 +16,6 @@ local RANK_COLORS = {
 }
 
 function CyanShell:setShellRank(rank)
-    if not self.ranked then return end
     self.tint = RANK_COLORS[rank]
     if rank == 1 then self:setSprite("bullets/gerson/shell_yellow", 1 / 30, true) end
 end
@@ -31,18 +29,10 @@ end
 
 function CyanShell:onShieldBlock()
     local next_hit = self.hits[self.next_hit]
-    if self.ranked then
-        if not next_hit then self:remove() return end
-        self:setShellRank(#self.hits - self.next_hit + 1)
-    else
-        self:setSprite("bullets/gerson/shell_yellow", 1 / 30, true)
-    end
-    if next_hit then
-        self.next_hit = self.next_hit + 1
-        self:rebound(next_hit[1], next_hit[2], self.apex, false)
-    else
-        self:leave(0, 240)
-    end
+    if not next_hit then self:remove() return end
+    self:setShellRank(#self.hits - self.next_hit + 1)
+    self.next_hit = self.next_hit + 1
+    self:rebound(next_hit[1], next_hit[2], self.apex, false)
 end
 
 return CyanShell

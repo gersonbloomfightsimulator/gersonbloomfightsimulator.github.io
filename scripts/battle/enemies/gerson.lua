@@ -17,31 +17,16 @@ function Gerson:init()
     self.defense = 2
     self.money = 0
 
-    -- Пощады нет, как в оригинале: бой заканчивается по сценарию после 14 атак
     self.spare_points = 0
-
-    -- Бой идёт по сценарию оригинала: 14 ходов подряд, потом финальная сцена
-    -- (encounters/gerson.lua). Если повторять круг, сложность растёт.
     self.difficulty = 1
     self.turn = 0
-
-    -- Порядок атак (scripts/battle/waves/). arrows_*, shells_* и finale = зелёная душа
-    self.wave_order = {
-        "arrows_1",        -- 1  стрелки с 4 сторон
-        "arrows_2",        -- 2  быстрее, «поезда»
-        "arrows_3",        -- 3  посреди хода восьмиугольник, диагонали
-        "arrows_timer",    -- 4  молот-таймер, удар, душа красная
-        "shell_pingpong",  -- 5  пинг-понг панцирем, звёздный фонтан
-        "hammer_fountain", -- 6  ромб, веер бросков из руки
-        "arrows_8dir",     -- 7  стрелки с 8 сторон
-        "shells_1",        -- 8  «поезда» и первые панцири
-        "shells_2",        -- 9  панцири и стрелки, восьмиугольник
-        "shells_timer",    -- 10 таймер, потом колонны, серпы, рывки
-        "clone_rows",      -- 11 длинная арена, ряды клонов
-        "hammer_fountain", -- 12 фонтан гуще
-        "shells_storm",    -- 13 панцири со всех сторон
-        "finale",          -- 14 таймер, полосы-рывки, кольцо клонов
-    }
+    self.wave_order = {}
+    -- Hitless retains the original fixed challenge. Normal can take the longer route.
+    for _, attack in ipairs(Mod.ATTACKS) do
+        if not (Mod.run and Mod.run.mode == "hitless" and attack.turn >= 14 and attack.wave ~= "finale") then
+            table.insert(self.wave_order, attack.wave)
+        end
+    end
     self.waves = self.wave_order
 
     -- Реплики перед атаками, по порядку ходов
@@ -76,63 +61,42 @@ function Gerson:init()
     -- В оригинале у Сьюзи нет ACT: только FIGHT, MAGIC (Rude Buster, OKHeal), ITEM, SPARE, DEFEND
 end
 
--- Атаки по порядку; после 14-го хода encounter запускает финальную сцену
-function Gerson:selectWave()
-    -- Обычный бой начинается с обучающего хода (второе видео, 123-137 с); в бою без урона
-    -- (первое видео) его нет, там сразу ход 1. Счётчик ходов он не трогает.
-    -- В обычном бою Mod.run == nil (HUD и счётчик не нужны)
-    if not Mod.run and not self.tutorial_done then
-        self.tutorial_done = true
-        self.selected_wave = "arrows_intro"
-        return self.selected_wave
+-- Preview and actual selection must agree even after a retry or an early finale.
+function Gerson:nextTurn()
+    if not Mod.run then
+        if not self.tutorial_done or (self.tutorial_hit and not self.tutorial_repeated) then return 0 end
+        if (self.stars or 0) >= 84 then return #self.wave_order end
     end
-    -- Wiki: атака 2 = повтор атаки 1, только если в атаке 1 был урон
-    if not Mod.run and self.tutorial_hit and not self.tutorial_repeated then
-        self.tutorial_repeated = true
-        self.selected_wave = "arrows_intro"
-        return self.selected_wave
-    end
-    local count = #self.wave_order
-    -- Wiki: финальная атака (последняя в списке) приходит раньше, как только набрано
-    -- 84 звезды впечатления; без них атаки идут строго по порядку.
-    if not Mod.run and (self.stars or 0) >= 84 and self.turn < count - 1 then
-        self.turn = count - 1
-    end
-    local index = (self.turn % count) + 1
-    self.difficulty = 1 + math.floor(self.turn / count) * 0.25
-    self.turn = self.turn + 1
-
-    self.selected_wave = self.wave_order[index]
-    return self.selected_wave
+    return math.min(self.turn + 1, #self.wave_order)
 end
 
--- Какая атака будет следующей (та же логика, что в selectWave, но без изменений):
--- "intro" - обучающая, "finale" - последняя, иначе "story"
-function Gerson:peekWaveKind()
-    if not self.tutorial_done then return "intro" end
-    if self.tutorial_hit and not self.tutorial_repeated then return "intro" end
-    local count = #self.wave_order
-    local turn = self.turn
-    if (self.stars or 0) >= 84 and turn < count - 1 then turn = count - 1 end
-    if (turn % count) + 1 == count then return "finale" end
-    return "story"
+function Gerson:selectWave()
+    self.turn = self:nextTurn()
+    if self.turn == 0 then
+        self.tutorial_repeated = self.tutorial_done
+        self.tutorial_done = true
+        self.selected_wave = "arrows_intro"
+    else
+        self.selected_wave = self.wave_order[self.turn]
+    end
+    return self.selected_wave
 end
 
 -- Реплики оригинала перед ходом (scripts/data/gerson_dialogue.lua): список {кто, текст}
 function Gerson:getTurnDialogue()
     local D = modRequire("scripts.data.gerson_dialogue")
-    local kind = self:peekWaveKind()
-    if kind == "intro" then
+    local turn = self:nextTurn()
+    if turn == 0 then
         if self.intro_said then return nil end -- повтор обучения в оригинале без новой реплики
         self.intro_said = true
         return D.intro
-    elseif kind == "finale" then
+    elseif self.wave_order[turn] == "finale" then
         if self.finale_said then return nil end
         self.finale_said = true
         return D.finale
     end
-    self.story_i = (self.story_i or 0) + 1
-    return D.story[self.story_i]
+    if turn == 1 then return D.green_rules end
+    return D.story[turn - 1]
 end
 
 function Gerson:getEnemyDialogue()
@@ -141,7 +105,7 @@ function Gerson:getEnemyDialogue()
         self.dialogue_override = nil
         return dialogue
     end
-    return self.dialogue_lines[(self.turn % #self.dialogue_lines) + 1]
+    if Mod.run and Mod.run.mode == "hitless" then return self.dialogue_lines[self:nextTurn()] end
 end
 
 -- Как в оригинале: Герсон уворачивается от любого удара. Kristal при уроне 0

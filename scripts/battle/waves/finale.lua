@@ -7,24 +7,20 @@ local LANE_OFFSETS = {8, 7, 6, 4, 3, 3, 5, 6}
 function Finale:init()
     super.init(self)
     self.time = -1
+    self.fixed_directions = true
     self.lead = -0.45
     self:octagonAt(0)
     local R, D, DL, L, UL, U, UR = 0, 2, 3, 4, 5, 6, 7
     -- Times from the appearance of the arena. The overlapping returns belong to the
     -- original five shells, so missing a block also removes that shell's later returns.
-    self:cyan(0.82, {{1.37, U}, {4.08, L}, {6.80, D}}, {apex = 226, ranked = true})
-    self:cyan(1.25, {{1.90, L}, {5.23, D}}, {apex = 248, ranked = true})
-    self:cyan(0.98, {{2.47, UR}, {4.36, UL}, {6.30, DL}}, {apex = 169, ranked = true})
-    self:cyan(0.89, {{2.77, R}, {3.87, U}, {4.97, L}, {6.00, D}, {7.07, R}}, {apex = 165, ranked = true})
-    self:cyan(0.73, {{6.53, U}, {7.63, L}}, {apex = 168, ranked = true})
+    self:cyan(0.82, {{1.37, U}, {4.08, L}, {6.80, D}}, {apex = 226})
+    self:cyan(1.25, {{1.90, L}, {5.23, D}}, {apex = 248})
+    self:cyan(0.98, {{2.47, UR}, {4.36, UL}, {6.30, DL}}, {apex = 169})
+    self:cyan(0.89, {{2.77, R}, {3.87, U}, {4.97, L}, {6.00, D}, {7.07, R}}, {apex = 165})
+    self:cyan(0.73, {{6.53, U}, {7.63, L}}, {apex = 168})
     self.timer_time = 8.17
     self.keep_gerson = true
     self.timer_spec = {from = "left", appear = 0.35}
-end
-
-function Finale:onStart()
-    self.timer_time = self.timer_time / self:getDifficulty()
-    super.onStart(self)
 end
 
 function Finale:warnCut(index, pace)
