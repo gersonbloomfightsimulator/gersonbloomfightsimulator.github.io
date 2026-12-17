@@ -14,9 +14,9 @@ A mod for the [Kristal](https://github.com/KristalTeam/Kristal) engine.
 
 Choose **Jevil**, **Spamton NEO** or **Gerson** with a click or arrows and **Z**. A keyboard is required. **F** toggles fullscreen.
 
-- **Jevil** has 12 attack patterns. Choose commands for Kris, Susie and Ralsei. Press Z as each white bar crosses the yellow line. Use Pirouette or Hypnosis to tire Jevil, then cast Pacify with Ralsei.
+- **Jevil** follows the 21-wave pacifist recording. Press Z to advance the opening or X to skip. Choose ACT → Jevil → Hypnosis (all three allies, 50 TP) or Pirouette (20 TP). Defend gives 16 TP per ally. Once Jevil is exhausted, select Ralsei → Magic → Pacify (16 TP). The number of turns depends on your actions. For a fighting win, press Z as each white bar reaches the yellow line.
 - **Spamton NEO** has 10 attack patterns on the solo Snowgrave route. Tap Z to shoot or hold it to charge. Use Call for help when his defense goes up.
-- In both new fights use arrows or WASD to dodge, X or Shift for precision, X to undo a command, M for sound and Esc or P for pause, retry and boss selection. These browser adaptations use their own timing, dialogue and synthesized music.
+- In both new fights use arrows or WASD to dodge, X or Shift for precision, X to undo a command, M for sound and Esc or P for pause, retry and boss selection. Jevil uses a music loop and voice samples from the gameplay recording.
 - **Gerson** opens the existing WebGL game. Press **Start fight**. The downloadable Kristal mod and the instructions below apply to Gerson only.
 
 For a local session, serve the `docs` folder with `python3 -m http.server 8000 --directory docs`. Edit the selector and new battles in `web` and copy them to `docs` or use the web build below.

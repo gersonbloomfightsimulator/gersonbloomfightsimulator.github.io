@@ -18,4 +18,7 @@ The Jevil and Spamton NEO encounters are fan adaptations based on the
 gameplay recording "NO HITTING Deltarune Secret Bosses Chapters 1-4"
 supplied by the project author. The sprite sheet uses frames from that
 recording. DELTARUNE and its characters belong to Toby Fox.
-The new fights use synthesized music and effects.
+Jevil's additional sprites, dialogue, voice samples and a loop of
+“The World Revolving” by Toby Fox were adapted from the author-supplied
+recording "Deltarune - Jevil Boss Fight Pacifist Secret Boss".
+Effects and the Spamton NEO arrangement use browser synthesis.

@@ -129,7 +129,7 @@ function lobby(){
  mid('< >  CHOOSE      Z / ENTER  FIGHT',408,452,2,white);
 }
 
-// Audio uses a small two-voice sequencer. No video or network stream is needed.
+// Synthesized effects and the fallback sequencer.
 let audio,muted=false;
 function tone(hz,duration=.07,volume=.04,type='square',end=hz){
  if(muted||!audio||audio.state!=='running')return;
@@ -154,7 +154,6 @@ function music(g){
  if(i%4===0)tone(130,.11,.055,'sine',32);
  if(i%4===2)tone(2200,.045,.013,'sawtooth',380);
 }
-const jevilWaves=['Spade volley','Spade ring','Heart burst','Devilsknife','Carousel','Club volley','Diamonds','Spade spiral','Devilsknife +','All suits','Diamond flood','Final chaos'];
 const neoWaves=['Mini NEO','Pipis convoy','Heart on a chain','Pipis cannon','Phone hands','Eyes nose mouth','Heart barrage','Heart barrage +','Broken heart','Wreck / Spew'];
 const party=[['KRIS',90,blue,'kris'],['SUSIE',110,'#fa54e7','susie'],['RALSEI',70,'#8bfa74','ral']];
 function resize(play){
@@ -164,15 +163,18 @@ function resize(play){
  keys.clear();cv.focus({preventScroll:true});
 }
 function start(){
+ const retry=game&&!game.neo;
  if(select===2){location.assign('gerson.html');return}
  resize(true);paused=false;
  const neo=select===1,health=neo?4350:3850;
  game={neo,hp:health,max:health,age:0,beat:-1,turn:0,tp:0,items:neo?3:4,hits:0,tired:0,calls:0,
   team:party.slice(0,neo?1:3).map(([name,hp,c,id])=>({name,max:neo?160:hp,hp:neo?160:hp,c,id})),
   bullets:[],shots:[],fx:[],hurt:0,shield:0,shake:0,charge:0,slow:0,ending:false};
+ if(!neo){Jevil.start(game,retry);return}
  menu(game);tone(620,.2,.06,'triangle',1240);
 }
 function leave(){
+ Jevil.stop();
  game=null;paused=false;resize(false);
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
 }
@@ -181,33 +183,25 @@ function menu(g){
  phase(g,'menu');g.commands=[];g.index=0;g.choice=0;g.message='';g.fx=[];
  for(const p of g.team)p.guard=false;
  g.active=g.team.filter(p=>p.hp>0);
- g.wave=(g.neo?neoWaves:jevilWaves)[g.turn%(g.neo?neoWaves.length:jevilWaves.length)];
+ if(g.neo)g.wave=neoWaves[g.turn%10];else Jevil.menu(g);
 }
 function actor(g){return g.active[g.index]}
 function options(g){
  const p=actor(g);
  if(g.ending)return [['CALL','Call for help',0],['ITEM','Darkburger +80',0]];
- const spell={
-  kris:g.neo?['ACT','X-Slash',25]:['ACT','Pirouette',20],
-  susie:['MAGIC','Rude Buster',50],ral:['MAGIC','Heal Prayer',32]
- };
- let extra=p.id==='ral'&&g.tired>=5?['SPARE','Pacify',16]:
-   g.neo?['HEAL','Fried Pipis +90',32]:['HYPNO','Hypnosis',50];
- return [['FIGHT','Timed strike',0],spell[p.id],['ITEM','Darkburger +80',0],extra,['DEFEND','Guard and gain TP',0]];
+ return [['FIGHT','Timed strike',0],['ACT','X-Slash',25],['ITEM','Darkburger +80',0],['HEAL','Fried Pipis +90',32],['DEFEND','Guard and gain TP',0]];
 }
 function available(g){
  return g.tp-g.commands.reduce((a,b)=>a+b.cost,0);
 }
 function command(g){
  const p=actor(g),[name,action,cost]=options(g)[g.choice];
- const whole=action==='Hypnosis';
- if(whole&&(g.index||g.active.length!==3)){g.message='Hypnosis needs all three allies.';tone(110);return}
  if(available(g)<cost){g.message='You need more TP.';tone(110);return}
  if(name==='ITEM'&&g.items<=g.commands.filter(c=>c.name==='ITEM').length){g.message='Out of items.';tone(110);return}
  tone(660,.08);
  g.commands.push({p,name,action,cost,choice:g.choice});
  g.index++;g.choice=0;g.message='';
- if(!whole&&g.index<g.active.length)return;
+ if(g.index<g.active.length)return;
  g.tp=available(g);g.slow=0;
  const bars=g.commands.filter(c=>c.name==='FIGHT');
  bars.forEach((c,i)=>{c.target=.93+i*.35+random()*.17});
@@ -227,6 +221,7 @@ function heal(g,n){
  return p.name+' +'+n+' HP';
 }
 function resolveActions(g){
+ if(!g.neo)return Jevil.resolve(g);
  phase(g,'result');g.log=[];g.damage=0;
  for(const c of g.commands){
   const {p,action,name}=c;
@@ -237,12 +232,8 @@ function resolveActions(g){
   }else if(name==='DEFEND'){p.guard=true;g.tp+=16;msg=p.name+' guards.'}
   else if(name==='ITEM'){g.items--;msg=heal(g,80)}
   else if(name==='CALL'){msg=['You call for Susie.','You call for Ralsei.','You whisper to Noelle.'][g.calls++]}
-  else if(action==='Rude Buster'){n=237;msg=action+' - '+n}
-  else if(action==='Heal Prayer'||action.startsWith('Fried'))msg=heal(g,action.startsWith('Fried')?90:65);
+  else if(action.startsWith('Fried'))msg=heal(g,90);
   else if(action==='X-Slash'){n=540;msg='X-Slash!  270 + 270'}
-  else if(action==='Pacify'){g.pacified=true;msg='Jevil falls asleep.'}
-  else if(action==='Hypnosis'){g.tired+=2;g.slow=.24;msg='Jevil gets sleepier...'}
-  else{g.tired++;g.slow=.14;msg=g.turn%2?heal(g,35):'The world spins slower.'}
   g.damage+=n;g.log.push(msg);
  }
  g.tp=min(100,g.tp);g.hp=max(0,g.hp-g.damage);
@@ -254,6 +245,7 @@ function resolveActions(g){
  }
 }
 function finish(g,won){
+ if(!g.neo)Jevil.stop();
  phase(g,won?'won':'lost');keys.clear();g.bullets=[];g.shots=[];
  tone(won?440:300,.8,.1,'triangle',won?880:45);
 }
@@ -261,18 +253,16 @@ function next(g){
  if(g.ending){
   if(g.calls===3)phase(g,'freeze');
   else menu(g);
- }else if(!g.neo&&g.hp<=0&&g.turn<12&&!g.pacified){
-  g.hp=1;g.finishing=true;g.turn=11;g.wave=jevilWaves[11];waveStart(g);
- }else if(g.hp<=0||g.pacified)finish(g,true);
+ }else if(g.hp<=0)finish(g,true);
  else waveStart(g);
 }
 function waveStart(g){
  phase(g,'wave');g.bullets=[];g.shots=[];g.fx=[];g.shield=0;g.charge=0;g.fire=0;g.events={};
- g.pattern=g.turn%(g.neo?10:12);
+ if(!g.neo)return Jevil.wave(g);
+ g.pattern=g.turn%10;
  let i=g.pattern;
- let [x,y,w,h]=g.neo?([[268,172,238,110],[300,172,244,168],[247,172,148,148],[248,172,148,148],[281,177,222,110],[260,172,148,148],[245,172,148,148],[245,172,148,148],[245,172,148,148],[247,174,184,138]][i])
-  :i===11?[320,184,434,314]:[320,172,148,148];
- g.area={x,y,w,h};g.soul={x,y};g.duration=(g.neo?[7,10,8,10,7,10,9,10,10,15]:[7,7,7,7,8,7,8,8,8,9,9,17])[i];
+ let [x,y,w,h]=[[268,172,238,110],[300,172,244,168],[247,172,148,148],[248,172,148,148],[281,177,222,110],[260,172,148,148],[245,172,148,148],[245,172,148,148],[245,172,148,148],[247,174,184,138]][i];
+ g.area={x,y,w,h};g.soul={x,y};g.duration=[7,10,8,10,7,10,9,10,10,15][i];
  g.core=null;g.features=null;g.force=0;g.mode='';
 }
 function waveEnd(g){
@@ -283,6 +273,7 @@ function waveEnd(g){
  menu(g);
 }
 function hurt(g){
+ if(!g.neo)return Jevil.damage(g);
  if(g.shield>0)return;
  const alive=g.team.filter(p=>p.hp>0);
  const p=alive[floor(random()*alive.length)];
@@ -312,69 +303,6 @@ function fan(g,kind,x,y,dir,speed,n,step,r,extra){
 function aim(g,x,y){return Math.atan2(g.soul.y-y,g.soul.x-x)}
 function burst(g,x,y,c,n=8){
  for(let i=0;i<n;i++)g.fx.push({x,y,c,vx:random()*200-100,vy:random()*200-100,t:.15+random()*.2});
-}
-function jevil(g){
- let t=g.t,i=g.pattern,{x,y,w,h}=g.area;
- const run=(period,fn,start=.45)=>every(g,'main',start,g.duration-1,period,fn);
- function emitter(k,suit){
-  let a=(k*3+1)*PI/4,X=x+cos(a)*150,Y=y+sin(a)*146;
-  bullet(g,'seal',X,Y,0,0,0,{suit,life:.79,safe:true});
-  const dir=aim(g,X,Y);
-  if(suit==='♥'){
-   bullet(g,'♥',X,Y,cos(dir)*111,sin(dir)*111,9,{split:.64});
-  }else if(suit==='♣'){
-   for(let j=0;j<3;j++)fan(g,suit,X,Y,dir+(j-1)*.33,122+j*15,3,.13,5,{delay:.26});
-  }else if(suit==='♠')fan(g,suit,X,Y,dir,155,7,.26,6,{delay:.22});
-  else fan(g,suit,X,Y,dir,154,5,.23,5,{delay:.23});
- }
- switch(i){
-  case 0:
-   run(.7,k=>{
-    let a=k*2.4,X=x+cos(a)*167,Y=y+sin(a)*152;
-    fan(g,'♠',X,Y,aim(g,X,Y),149,5,.209,5);
-   });break;
-  case 1:case 7:
-   run(i===1?1.62:1.27,k=>{
-    let size=i===1?10:13,gap=floor(random()*size);
-    for(let j=0;j<size;j++){
-     if(j===gap||j===(gap+1)%size)continue;
-     let a=j*tau/size+k*.42;
-     bullet(g,'♠',x+126*cos(a),y+126*sin(a),0,0,9,{orbit:a,spin:(k%2?1:-1)*(i===1?1.5:2.3),angle:a});
-    }
-   },.12);break;
-  case 2:run(.94,k=>emitter(k,'♥'));break;
-  case 3:case 8:
-   run(i===3?2.3:1.87,k=>{
-    for(let j=0;j<4;j++){
-     let a=j*PI/2+k*.65;
-     bullet(g,'knife',x+cos(a)*156,y+sin(a)*156,0,0,12,{sweep:a,sign:k%2?1:-1,life:2.25});
-    }
-   },.1);
-   if(i===8)every(g,'extra',1,7,1.38,k=>emitter(k,'♠'));
-   break;
-  case 4:
-   run(1.09,k=>{
-    let dy=sin(k*1.49)*30;
-    for(let j=-1;j<=1;j++)bullet(g,'horse',x+160,y+dy+j*77,-106,0,17,{row:j,base:y+dy+j*77,life:3.2});
-   },.1);break;
-  case 5:run(.86,k=>emitter(k,'♣'));break;
-  case 6:case 10:
-   run(i===6?.41:.29,k=>{
-    let sign=i===10&&k%2?-1:1,offset=x-64+random()*111;
-    for(let m=0;m<3;m++)bullet(g,'♦',offset+m*16,y+sign*(138+m*18),0,-sign*192,5);
-   },.06);break;
-  case 9:run(.69,k=>emitter(k,'♠♥♣♦'[k%4]));break;
-  case 11:
-   every(g,'rain',.1,15.4,.24,k=>{
-    let X=x-w/2+random()*w;
-    bullet(g,'knife',X,-32,sin(k)*32,163+random()*57,12);
-   });
-   every(g,'beam',3.4,15,1.05,k=>{
-    let X=clamp(g.soul.x,x-w/2+24,x+w/2-24);
-    bullet(g,'beam',X,y,0,0,22,{life:1.04,warn:.72});
-    if(k>5)bullet(g,'beam',X+(X>x?-130:130),y,0,0,22,{life:1.04,warn:.72});
-   });
- }
 }
 function neo(g){
  const {pattern:i,t,area:{x,y,w,h}}=g;
@@ -464,16 +392,6 @@ function advance(g,b,dt){
  if(b.delay>0){b.delay-=dt;return}
  b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
  const u=b.age,{x,y}=g.area;
- if(b.orbit!==undefined){
-  const a=b.orbit+min(u,.82)*b.spin,d=126-max(0,u-.82)*171;
-  b.x=x+d*cos(a);b.y=y+d*sin(a);b.angle=a+PI;
-  if(d< -125)b.dead=true;
- }
- if(b.sweep!==undefined){
-  const a=b.sweep+u*2.3*b.sign,d=9+142*abs(1-u/1.1);
-  b.x=x+d*cos(a);b.y=y+d*sin(a);
- }
- if(b.kind==='horse')b.y=b.base+sin(3.6*u)*28;
  if(b.kind==='mini')b.y=b.base+sin(u*5)*12;
  if(b.split&&u>=b.split){
   b.dead=true;
@@ -499,7 +417,7 @@ function updateWave(g,dt){
   }
   for(let shot of g.shots)shot.x+=dt*shot.vx;
   targets(g);g.shots=g.shots.filter(b=>b.x<640&&!b.dead);
- }else jevil(g);
+ }
  for(let b of g.bullets.slice()){
   if(b.dead)continue;
   advance(g,b,dt*(1-g.slow));
@@ -520,6 +438,7 @@ function step(g,dt){
  for(let f of g.fx){f.t-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt}
  g.fx=g.fx.filter(f=>f.t>0);
  if(['lost','won'].includes(g.phase))return;
+ if(!g.neo)return Jevil.step(g,dt);
  music(g);
  switch(g.phase){
   case 'strike':if(g.bars.some(b=>b.quality===undefined&&g.t>b.target+.24))strike(g);break;
@@ -534,14 +453,6 @@ function drawProjectile(b,g){
  ctx.save();ctx.translate(round(x),round(y));
  if(b.delay>0)ctx.globalAlpha=.45;
  switch(k){
-  case 'knife':sprite('scythe',0,0,1.24,u*7);break;
-  case 'horse':sprite('horse',0,0,1.08);break;
-  case 'seal':box(-17,-17,34,34,white);mid(b.suit,0,-14,4,'#000');break;
-  case 'beam':
-   if(u<b.warn){
-    box(-r,-165,2*r,330,'#ff1c3929');edge(-r,-165,2*r,330,red);mid('!',0,-140,4,red);
-   }else{box(-r,-165,2*r,330,white);box(-r-6,-165,2*r+12,330,'#fff8')}
-   break;
   case 'block':box(-13,-14,26,28,white);edge(-10,-10,20,20,'#827cb1');break;
   case 'car':box(-17,-10,34,17,white);disk(-11,8,5,'#666');disk(11,8,5,'#666');mid('$',0,-10,2,'#000');break;
   case 'pipis':disk(0,0,14,'#12bafa');disk(-4,-5,4,blue);break;
@@ -571,18 +482,10 @@ function battlefield(g){
  box(0,0,640,480,'black');
  if(!final){
   ctx.save();ctx.beginPath();ctx.rect(0,0,640,324);ctx.clip();
-  if(g.neo)tunnel(320,0,180,258,42+g.turn*25);
-  else{
-   box(0,0,640,324,'#080524');curtain(320,140,570,314);
-   for(let j=0;j<16;j++){
-    let a=time*.43+j*PI/8;
-    if(sin(a)<0)box(320+316*cos(a),48+26*sin(a),21,95,'#06062080');
-   }
-  }
+  tunnel(320,0,180,258,42+g.turn*25);
   if(wave)box(0,0,640,324,'#0009');
-  let X=g.neo?542:513,Y=g.neo?174:187;
+  let X=542,Y=174;
   if(g.hurt>0)X+=sin(51*g.hurt)*8;
-  if(!g.neo&&wave){X+=sin(g.t*3)*29;Y+=sin(g.t*4)*53}
   if(g.neo&&wave&&g.pattern===5){
    box(336,98,171,148,'#000');edge(336,98,171,148,green,3);
    sprite('face',475,172,1.36);
@@ -610,9 +513,8 @@ function battlefield(g){
   label('TP',9,66,2);label(g.tp,4,87,2);label('%',14,106,2);
  }
  if(g.phase==='menu'&&!g.index){
-  const jTalk=[['CHAOS, CHAOS!','LET US PLAY!'],['THE WORLD','IS SPINNING!'],['MY HEARTS','GO OUT TO YOU!'],['A BEAUTIFUL','KNIFE!'],['ENJOY THE','RIDE!'],['CLUBS FOR','EVERYONE!'],['SHINY, SHINY!'],['ROUND AND','ROUND!'],['AGAIN, AGAIN!'],['PICK A CARD!','ANY CARD!'],['MORE, MORE!'],['FINAL','CHAOS!']];
   const nTalk=[['HEY KRIS!','LOOK AT ME!'],['SPECIAL','[Delivery]'],['TAKE MY','[Heart]'],['FRESH','[Pipis]'],['HELLO?','HELLO!?'],['EYES ON','THE PRIZE!'],['NO MORE','[Strings]'],['DEAL OR','NO DEAL?'],['ONE LAST','[Offer]'],['TIME TO BE','A [BIG SHOT]']];
-  const lines=g.ending?['CAN ANYONE','HEAR YOU?']:g.neo?nTalk[g.turn%10]:jTalk[g.turn%12];
+  const lines=g.ending?['CAN ANYONE','HEAR YOU?']:nTalk[g.turn%10];
   box(216,115,192,76,white);box(208,123,208,60,white);
   for(let i=0;i<8;i++)box(416+i*3,146+i,3,17-2*i,white);
   lines.forEach((msg,j)=>mid(msg,312,146-(lines.length-1)*12+j*24,2,'#050411'));
@@ -714,9 +616,9 @@ function popup(g){
 function render(g){
  ctx.save();
  if(g.shake>0)ctx.translate(round(sin(time*92)*4),round(3*cos(time*72)));
- battlefield(g);
- if(g.phase==='wave')arena(g);
- statusBar(g);
+ if(!g.neo)Jevil.render(g);else battlefield(g);
+ if(g.neo&&g.phase==='wave')arena(g);
+ if(g.neo||g.phase==='strike')statusBar(g);
  if(g.phase==='freeze'){
   for(let i=0;i<55;i++){
    let x=520+sin(i*41)*min(g.t*220,520),h=min(420,max(0,g.t*450-i*12));
@@ -729,7 +631,7 @@ function render(g){
 }
 
 function pause(){
- paused=!paused;pauseIndex=0;keys.clear();game.charge=0;tone(350);
+ paused=!paused;Jevil.sync();pauseIndex=0;keys.clear();game.charge=0;tone(350);
 }
 function choose(i){
  if(i!==select){select=i;tone(510);cv.setAttribute('aria-label','Boss select. '+bosses[i])}
@@ -756,6 +658,7 @@ function input(key){
   if(key==='z')[pause,start,leave][pauseIndex]();
   return;
  }
+ if(!g.neo)return Jevil.input(g,key);
  if(g.phase==='menu'){
   if(d){let count=options(g).length;g.choice=(g.choice+d+count)%count;tone(510);g.message=''}
   if(key==='x'&&g.index){g.index--;g.choice=g.commands.pop().choice;g.message='';tone(250)}
@@ -770,7 +673,7 @@ function full(){
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  else document.body.requestFullscreen?.().catch(()=>{});
 }
-function mute(){muted=!muted;byId('sound').textContent='Sound '+(muted?'off':'on')+' [M]';tone(500)}
+function mute(){muted=!muted;Jevil.sync();byId('sound').textContent='Sound '+(muted?'off':'on')+' [M]';tone(500)}
 byId('full').hidden=!document.fullscreenEnabled;
 byId('full').onclick=full;byId('leave').onclick=leave;byId('sound').onclick=mute;
 const codes={KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',ArrowUp:'up',ArrowDown:'down',ArrowRight:'right',ArrowLeft:'left',
