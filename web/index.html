@@ -1,55 +1,39 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Play this free Gerson fight simulator in your browser. Take on Gerson Bloom as Susie in a fan-made DELTARUNE Chapter 4 boss battle.">
-  <meta name="theme-color" content="#000000">
-  <title>Gerson Bloom Fight Simulator</title>
-  <link rel="canonical" href="https://gersonbloomfightsimulator.github.io/">
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "url": "https://gersonbloomfightsimulator.github.io/",
-  "name": "Gerson Bloom Fight Simulator",
-  "alternateName": [
-    "Gerson Fight Simulator",
-    "gersonbloomfightsimulator"
-  ]
-}
-  </script>
-  <link rel="stylesheet" href="style.css?v=1.15.20">
-  <script defer src="player.js?v=1.15.20"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060513">
+<meta name="description" content="Choose Jevil, Spamton NEO or Gerson Bloom in this free, unofficial DELTARUNE secret boss simulator.">
+<title>DELTARUNE Secret Bosses · Gerson Bloom Fight Simulator</title>
+<link rel="canonical" href="https://gersonbloomfightsimulator.github.io/">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#d8d6ea;background:#050410;font: bold 14px monospace}
+main{display:flex;align-items:center;justify-content:center;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+canvas{display:block;width:min(100vw,158vh,1330px);width:min(100vw,158dvh,1330px);image-rendering:pixelated;outline:none;touch-action:manipulation}
+nav{display:flex;align-items:center;justify-content:center;gap:2em;color:#9e98ba;font-size:clamp(11px,1.4vw,14px);height:6vh}
+a,button{color:inherit;border:none;background:none;font:inherit;text-decoration:none;padding:6px;cursor:pointer}
+a:hover,button:hover,button:focus-visible,a:focus-visible{color:#ffeb51}
+body.playing{background:#000}
+.playing canvas{width:min(100vw,124vh);width:min(100vw,124dvh)}
+:fullscreen canvas{width:min(100vw,170vh)}
+:fullscreen.playing canvas{width:min(100vw,133.33vh)}
+:fullscreen nav,[hidden]{display:none}
+@media (max-width:650px){nav{gap:.5em}}
+</style>
 </head>
 <body>
-  <main class="screen" id="screen" aria-label="Gerson Bloom Fight Simulator">
-    <div class="game-viewport">
-      <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="Game screen"></canvas>
-    </div>
-    <div class="cover" id="cover">
-      <div class="portrait" aria-hidden="true"><img src="gerson-portrait.png" alt="" width="68" height="50"></div>
-      <div class="brief">
-        <p class="matchup">DELTARUNE Chapter 4 · Susie vs. Gerson</p>
-        <h1>Gerson Bloom Fight Simulator</h1>
-        <div class="actions">
-          <button id="play" type="button">Start fight</button>
-          <button id="help" type="button" aria-controls="guide" aria-expanded="false">Controls</button>
-        </div>
-        <p id="status" role="status"></p>
-        <div class="controls" id="guide" hidden>
-          <p><kbd>WASD</kbd> or <kbd>↑↓←→</kbd> to move or turn the shield. Hold <kbd>X</kbd> or <kbd>Shift</kbd> for precise movement.</p>
-          <p><kbd>Z</kbd> to confirm, <kbd>X</kbd> to cancel, <kbd>F</kbd> for fullscreen.</p>
-          <p>Press <kbd>Z</kbd> or <kbd>Enter</kbd> (Return) to reflect Rude Buster.</p>
-        </div>
-        <nav class="links" aria-label="Project links">
-          <a href="Gerson-Fight-v1.15.20.zip" download>Download for Kristal</a>
-          <a href="THIRD-PARTY.txt">Credits</a>
-        </nav>
-        <p class="notice">Unofficial fan game, free and non-commercial. Not affiliated with or endorsed by Toby Fox or DELTARUNE.</p>
-      </div>
-    </div>
-    <button id="fullscreen" type="button" aria-label="Enter fullscreen" title="Fullscreen (F)" hidden>⛶</button>
-  </main>
+<main>
+<canvas width="816" height="480" tabindex="0" aria-label="Choose Jevil, Spamton NEO or Gerson Bloom. Use arrows and Z. A keyboard is required for battles."></canvas>
+<nav>
+<button id="leave" hidden>‹ Boss select</button>
+<button id="sound">Sound on [M]</button>
+<button id="full">Fullscreen [F]</button>
+<a href="THIRD-PARTY.txt" target="_blank" rel="noopener">Credits</a>
+</nav>
+<noscript>Enable JavaScript to play.</noscript>
+</main>
+<script src="arcade.js"></script>
 </body>
 </html>

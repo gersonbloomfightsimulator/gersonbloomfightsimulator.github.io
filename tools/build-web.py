@@ -20,6 +20,7 @@ ENGINE_PATHS = (
 )
 MOD_PATHS = ("mod.lua", "mod.json", "LICENSE", "README.md", "assets", "scripts")
 PAGE_FILES = (
+    "gerson.html", "arcade.js", "cast.png",
     "index.html", "robots.txt", "sitemap.xml", "style.css", "player.js", "THIRD-PARTY.txt",
     "Kristal-LICENSE.txt", "love.js-LICENSE.txt", "LOVE-LICENSE.txt",
 )

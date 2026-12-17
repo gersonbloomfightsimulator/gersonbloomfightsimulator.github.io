@@ -12,7 +12,14 @@ A mod for the [Kristal](https://github.com/KristalTeam/Kristal) engine.
 
 ## Browser version
 
-Press **Start fight**. **F** toggles fullscreen. You need a keyboard and a browser with WebGL. If the graphics don't start in your browser, download the Kristal version.
+Choose **Jevil**, **Spamton NEO** or **Gerson** with a click or arrows and **Z**. A keyboard is required. **F** toggles fullscreen.
+
+- **Jevil** has 12 attack patterns. Choose commands for Kris, Susie and Ralsei. Press Z as each white bar crosses the yellow line. Use Pirouette or Hypnosis to tire Jevil, then cast Pacify with Ralsei.
+- **Spamton NEO** has 10 attack patterns on the solo Snowgrave route. Tap Z to shoot or hold it to charge. Use Call for help when his defense goes up.
+- In both new fights use arrows or WASD to dodge, X or Shift for precision, X to undo a command, M for sound and Esc or P for pause, retry and boss selection. These browser adaptations use their own timing, dialogue and synthesized music.
+- **Gerson** opens the existing WebGL game. Press **Start fight**. The downloadable Kristal mod and the instructions below apply to Gerson only.
+
+For a local session, serve the `docs` folder with `python3 -m http.server 8000 --directory docs`. Edit the selector and new battles in `web` and copy them to `docs` or use the web build below.
 
 ## How to run
 

@@ -12,3 +12,10 @@ LÖVE and love.js
 https://love2d.org/
 https://github.com/Davidobot/love.js
 See LOVE-LICENSE.txt and love.js-LICENSE.txt.
+
+Secret Bosses - browser edition
+The Jevil and Spamton NEO encounters are fan adaptations based on the
+gameplay recording "NO HITTING Deltarune Secret Bosses Chapters 1-4"
+supplied by the project author. The sprite sheet uses frames from that
+recording. DELTARUNE and its characters belong to Toby Fox.
+The new fights use synthesized music and effects.

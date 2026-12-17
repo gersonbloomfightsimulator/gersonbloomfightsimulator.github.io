@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play this free Gerson fight simulator in your browser. Take on Gerson Bloom as Susie in a fan-made DELTARUNE Chapter 4 boss battle.">
+  <meta name="theme-color" content="#000000">
+  <title>Gerson Bloom Fight Simulator</title>
+  <link rel="canonical" href="https://gersonbloomfightsimulator.github.io/gerson.html">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "url": "https://gersonbloomfightsimulator.github.io/",
+  "name": "Gerson Bloom Fight Simulator",
+  "alternateName": [
+    "Gerson Fight Simulator",
+    "gersonbloomfightsimulator"
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="style.css?v=1.15.20">
+  <script defer src="player.js?v=1.15.20"></script>
+</head>
+<body>
+  <main class="screen" id="screen" aria-label="Gerson Bloom Fight Simulator">
+    <a href="./#gerson" style="position:absolute;top:10px;left:12px;z-index:3;background:#000b;padding:6px 10px;color:#fff;text-decoration:none">‹ Boss select</a>
+    <div class="game-viewport">
+      <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="Game screen"></canvas>
+    </div>
+    <div class="cover" id="cover">
+      <div class="portrait" aria-hidden="true"><img src="gerson-portrait.png" alt="" width="68" height="50"></div>
+      <div class="brief">
+        <p class="matchup">DELTARUNE Chapter 4 · Susie vs. Gerson</p>
+        <h1>Gerson Bloom Fight Simulator</h1>
+        <div class="actions">
+          <button id="play" type="button">Start fight</button>
+          <button id="help" type="button" aria-controls="guide" aria-expanded="false">Controls</button>
+        </div>
+        <p id="status" role="status"></p>
+        <div class="controls" id="guide" hidden>
+          <p><kbd>WASD</kbd> or <kbd>↑↓←→</kbd> to move or turn the shield. Hold <kbd>X</kbd> or <kbd>Shift</kbd> for precise movement.</p>
+          <p><kbd>Z</kbd> to confirm, <kbd>X</kbd> to cancel, <kbd>F</kbd> for fullscreen.</p>
+          <p>Press <kbd>Z</kbd> or <kbd>Enter</kbd> (Return) to reflect Rude Buster.</p>
+        </div>
+        <nav class="links" aria-label="Project links">
+          <a href="Gerson-Fight-v1.15.20.zip" download>Download for Kristal</a>
+          <a href="THIRD-PARTY.txt">Credits</a>
+        </nav>
+        <p class="notice">Unofficial fan game, free and non-commercial. Not affiliated with or endorsed by Toby Fox or DELTARUNE.</p>
+      </div>
+    </div>
+    <button id="fullscreen" type="button" aria-label="Enter fullscreen" title="Fullscreen (F)" hidden>⛶</button>
+  </main>
+</body>
+</html>
